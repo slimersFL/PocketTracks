@@ -1,7 +1,7 @@
 import { h, toast, banner, confirmDialog, prompt, slider, faderToDb, dbToFader, sheet } from './dom';
 import { store } from '../store';
 import { db } from '../lib/db';
-import { songEnd, hasAudio, audioEnd } from '../lib/regions';
+import { songEnd } from '../lib/regions';
 import { tempoLocked, changeSig } from '../lib/song';
 import { barDur, clampBpm, formatBarBeat, formatTime, SIGS, stepDur, stepsPerBar } from '../lib/timing';
 import type { TimeSig } from '../lib/types';
@@ -404,7 +404,7 @@ export function songView(onBack: () => void): { el: HTMLElement; destroy: () => 
     const s = store.song!;
     const sd = stepDur(s.bpm, s.sig);
     const n = stepsPerBar(s.sig);
-    const end = Math.min(tEnd, hasAudio(s) ? Math.max(audioEnd(s), e.capture ? e.position() : 0) : songEnd(s));
+    const end = Math.min(tEnd, Math.max(songEnd(s), e.capture ? e.position() : 0));
     const rows = [0, 1, 2, 3]; // kick, snare, hats
     const rowH = (laneH - 10) / 3;
     c.fillStyle = s.tracks[0].color;

@@ -60,12 +60,17 @@ describe('punch in/out', () => {
 });
 
 describe('song', () => {
-  it('song end falls back to drum bars, then audio end', () => {
+  it('song end is the later of the drum length and the last audio', () => {
     const s = newSong([]);
-    expect(songEnd(s)).toBeCloseTo(4 * barDur(s.bpm, s.sig));
-    s.tracks[2].regions = [R(1, 10)];
-    expect(songEnd(s)).toBe(11);
+    const bar = barDur(s.bpm, s.sig); // 2.4 s at 100 BPM
+    expect(songEnd(s)).toBeCloseTo(4 * bar);
+    s.tracks[2].regions = [R(1, 20)];
+    expect(songEnd(s)).toBe(21); // audio longer than 4 bars
     expect(tempoLocked(s)).toBe(true);
+    s.drumBars = 16; // extend drums past the audio after recording
+    expect(songEnd(s)).toBeCloseTo(16 * bar);
+    s.drumBars = 1; // shorter drums never cut the audio
+    expect(songEnd(s)).toBe(21);
   });
   it('auto-names songs uniquely', () => {
     const d = new Date(2026, 11, 13);

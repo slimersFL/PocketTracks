@@ -1,8 +1,8 @@
-import { h, sheet, longPress } from './dom';
+import { h, sheet, longPress, prompt } from './dom';
 import { store } from '../store';
 import { DRUM_SOUNDS, presetsFor, patternFromPreset, emptyPattern, toggleStep } from '../lib/drums';
 import { stepDur, stepsPerBar, SIG_INFO } from '../lib/timing';
-import { hasAudio } from '../lib/regions';
+import { MAX_DRUM_BARS } from '../lib/regions';
 
 export function openDrumEditor() {
   const s0 = store.song!;
@@ -45,14 +45,18 @@ export function openDrumEditor() {
     presetsFor(s0.sig).map((p) => h('option', { value: p.name }, p.name)),
     h('option', { value: '__empty' }, 'Empty'));
 
-  const barsLabel = h('span', {});
-  const bars = h('label', { class: 'bars', title: 'Song length when there is no audio yet' }, 'Length ',
-    h('button', { class: 'small', onclick: () => store.update((s) => ({ ...s, drumBars: Math.max(1, s.drumBars - 1) })) }, '−'),
+  const setBars = (n: number) => store.update((s) => ({ ...s, drumBars: Math.min(MAX_DRUM_BARS, Math.max(1, Math.round(n))) }));
+  const barsLabel = h('button', { class: 'bars-val', 'aria-label': 'Drum length in bars', onclick: async () => {
+    const v = await prompt(`Drum length (1–${MAX_DRUM_BARS} bars)`, String(store.song!.drumBars), 3);
+    if (v && !isNaN(+v)) setBars(+v);
+  } });
+  const bars = h('div', { class: 'bars', title: 'How many bars the drums play. The song ends at the drums or the last recording, whichever is later.' }, 'Length',
+    h('button', { class: 'small', 'aria-label': 'Fewer bars', onclick: () => setBars(store.song!.drumBars - 1) }, '−'),
     barsLabel,
-    h('button', { class: 'small', onclick: () => store.update((s) => ({ ...s, drumBars: Math.min(64, s.drumBars + 1) })) }, '+'));
+    h('button', { class: 'small', 'aria-label': 'More bars', onclick: () => setBars(store.song!.drumBars + 1) }, '+'));
 
   const body = h('div', { class: 'drum-editor' },
-    h('p', { class: 'hint' }, 'Tap a step to toggle it. Long-press for an accent.'), grid);
+    h('p', { class: 'hint' }, 'Tap a step to toggle it. Long-press for an accent. Length sets how many bars the drums play — tap the number to type it.'), grid);
 
   let raf = 0;
   const paint = () => {
@@ -62,8 +66,7 @@ export function openDrumEditor() {
       const c = cells[si]?.[st];
       if (c) c.dataset.v = String(v);
     }));
-    barsLabel.textContent = ` ${s.drumBars} bars `;
-    bars.style.display = hasAudio(s) ? 'none' : '';
+    barsLabel.textContent = `${s.drumBars} bar${s.drumBars === 1 ? '' : 's'}`;
   };
   const loop = () => {
     const s = store.song;

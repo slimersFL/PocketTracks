@@ -39,9 +39,14 @@ export function audioEnd(song: Song): number {
 
 export const hasAudio = (song: Song) => song.tracks.some((t, i) => i > 0 && t.regions.length > 0);
 
-/** Song end: last audio region end, or drumBars of drums when there is no audio. */
+export const MAX_DRUM_BARS = 256;
+
+/** Length of the drum part in seconds (drumBars whole bars). */
+export const drumEnd = (song: Song) => song.drumBars * barDur(song.bpm, song.sig);
+
+/** Song end: whichever is later, the last audio region's end or the drum length. */
 export function songEnd(song: Song): number {
-  return hasAudio(song) ? audioEnd(song) : song.drumBars * barDur(song.bpm, song.sig);
+  return Math.max(audioEnd(song), drumEnd(song));
 }
 
 /** All audio ids referenced by current regions (and the undo snapshot). */
