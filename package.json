@@ -1,0 +1,20 @@
+{
+  "name": "fourtrack",
+  "version": "1.0.0",
+  "description": "4-Track Voice Notes: a PWA for sketching song ideas and emailing a small mix",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p . && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "fake-indexeddb": "^6.2.9",
+    "typescript": "^7.0.2",
+    "vite": "^5.4.21",
+    "vitest": "^1.6.1"
+  },
+  "private": true,
+  "type": "module"
+}
